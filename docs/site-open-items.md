@@ -66,3 +66,13 @@ Each one names what would close it.
     replays the app's behaviour data with the app's timing. The page says so under the clips.
 16. **The "Windows (later)" answer** comes from the app repo's platform scope (CLAUDE.md, D-030: a
     deferred Windows track, nothing published before testing on real Windows). No date is given.
+
+## Changed rules
+
+1. **CHANGED BY THE OWNER, 2026-11-29: the site counts page views.** The earlier rule "no analytics" no
+    longer holds for the website; it still holds for the app. The site now uses Vercel Web Analytics (page
+    views only, no custom events, which Hobby does not include). The FAQ entry "Does the website track
+    me?" says so. Checks and the exact CSP change: `docs/checks.md`. What is not known: Do Not Track is not
+    covered by the docs, and the docs do not say how the daily hash is built. **Download counts are not read
+    from this tool: read them from the GitHub release page** (the asset's download count). Visits and
+    downloads are different numbers.

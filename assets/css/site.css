@@ -548,10 +548,16 @@ pre code {
   display: grid;
   gap: var(--space-6);
 }
+/* Six clips: 2 columns from 640 px (three rows), 3 columns from 960 px (two rows). */
 @media (min-width: 640px) {
   .loops {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: var(--space-5);
+  }
+}
+@media (min-width: 960px) {
+  .loops {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 .loop {

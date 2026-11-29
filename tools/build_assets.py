@@ -140,6 +140,20 @@ def loops() -> None:
             save_webp(im, IMG / f"companion-{name}-poster.webp", 82)
 
 
+# Three more companion clips are final renders (480 x 480, H.264, no audio, same encode as the loops
+# above): the mp4 files are copied as they are, never re-encoded; the posters are converted to WebP.
+SITE_COMPANION = LAUNCH / "renders/site-companion"
+EXTRA_LOOPS = ("wave", "walk", "sip")
+
+
+def extra_loops() -> None:
+    for name in EXTRA_LOOPS:
+        shutil.copyfile(SITE_COMPANION / f"companion-{name}.mp4", VID / f"companion-{name}.mp4")
+        im = Image.open(SITE_COMPANION / f"companion-{name}-poster.png").convert("RGB")
+        assert im.size == (480, 480), (name, im.size)
+        save_webp(im, IMG / f"companion-{name}-poster.webp", 82)
+
+
 def main() -> None:
     import sys
 
@@ -156,6 +170,7 @@ def main() -> None:
     captures()
     hero()
     loops()
+    extra_loops()
     print(json.dumps({p.name: p.stat().st_size for p in sorted(VID.iterdir())}, indent=1))
 
 

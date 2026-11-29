@@ -352,3 +352,83 @@ fresh profile per run) on the Vercel preview of the `analytics` branch:
   that one console message there. The preview shows none.
 - Not checked: Do Not Track and Global Privacy Control behaviour (the docs are silent), the production domain, Safari
   and Firefox, ad blockers (which will hide some visits), and what Vercel's servers log.
+
+## Companion section: six clips (29 November 2026)
+
+Three clips added to "Meet the companion": **Hello!** (wave), **A little walk**, **A little sip**. Order is now Just being
+there, Hello!, A little walk, A little sip, A butterfly visit, A little doze. The three existing titles and captions, the
+section intro and the footer line are unchanged. New captions, as given: "Click him and he waves.", "Every few minutes he
+wanders about a bit.", "Now and then he takes a sip from his flask."
+
+- **Assets** (`tools/build_assets.py`, new `extra_loops()`): the three mp4 files are copied byte for byte from
+  `~/little-steps-launch/renders/site-companion/` (480 x 480, H.264, no audio, 120 / 360 / 240 frames; sizes 18,744 /
+  52,042 / 27,752 B), and the three 480 x 480 PNG posters are converted to WebP at quality 82 with the same `save_webp`
+  call as the existing ones (8,486 / 8,778 / 8,588 B). The source folder was only read. After a full run of the script
+  the SHA-256 of **all 34 other files under `assets/`, plus `og-image.jpg` and `favicon.ico`, is unchanged**, including the six
+  existing companion files.
+- **Markup**: same `li > figure.loop > .loop-frame > video + button` structure, `preload="none"`, `poster`, `width`/`height`,
+  the same `data-loop` mechanism. Accessible names of the Pause buttons come from `data-loop` ("Pause the wave loop",
+  "... walk loop", "... sip loop"; the existing "idle", "butterfly", "doze"), so all six are distinct. Video labels
+  (alt text): wave "The companion smiles with its eyes closed and waves one hand"; walk "The companion wanders a few small
+  steps and comes back to where it stood"; sip "The companion lifts a small flask to its mouth and takes a sip". They were
+  written after looking at frames of each clip.
+- **Layout** (`assets/css/site.css`, `.loops`): 1 column below 640 px (the existing clip-beside-caption phone layout),
+  2 columns from 640 px (3 rows), 3 columns from 960 px (2 rows). Gaps are unchanged (24 px between columns, 24 px between
+  rows from 640 px; 32 px in the phone list).
+
+Run with `node tools/serve.mjs 8766 &` then `WIDTHS=<w> node --experimental-websocket tools/companion-check.mjs http://127.0.0.1:8766/ docs/screens`
+(headless Chrome, a fresh profile per width, cache off, real Tab/Enter/Space key events). The same script was run on
+`main` (second server, port 8767) for the "before" numbers.
+
+| Check | 1440 px | 768 px | 390 px |
+|---|---|---|---|
+| Layout: columns x rows | 3 x 2 | 2 x 3 | 1 x 6 |
+| Clip frame size (before) | 325.3 px (325.3) | 333.6 px (214.4: 3 columns before) | 147 px (147) |
+| Gaps column / row | 24 / 24 px | 24 / 24 px | n/a / 32 px |
+| Horizontal scroll | none | none | none |
+| Hosts contacted (all requests, video included) | 1 (the page's own origin) | 1 | 1 |
+| Console errors / exceptions / failed requests | only the local 404, see below | same | same |
+| Tab reaches all 6 Pause buttons in page order | yes | yes | yes |
+| Enter pauses (name becomes "Play ..."), Space plays again | 6 of 6 | 6 of 6 | 6 of 6 |
+| Mouse click pauses and plays again | 6 of 6 | 6 of 6 | 6 of 6 |
+| Focus ring (`:focus-visible` matches) | 2 px solid Forest Green, offset 2 px | same | same |
+| Reduced motion: clips requested / playing | 0 / 0, six posters, all buttons "Play" | same | same |
+| JavaScript off: clips requested, posters visible | 0, six of six | same | same |
+
+Width boundaries (layout and click test only): 639 px 1 column, 640 px 2 columns, 959 px 2 columns, 960 px 3 columns; no
+horizontal scroll at any of them.
+
+**Requests** (the full list at load is the previous list plus the three new posters, nothing else):
+
+```
+on load (no scrolling), 1440 px, 21 requests            added by this change
+/  tokens.css  site.css  Fraunces  Nunito  config.js  main.js  favicon-32.png  app-icon-96.webp
+sprout-36.png  hero-poster-16x9.webp  step-plan-560.webp  /_vercel/insights/script.js (404 locally, see below)
+companion-idle-poster.webp  companion-butterfly-poster.webp  companion-doze-poster.webp
+companion-wave-poster.webp  companion-walk-poster.webp  companion-sip-poster.webp   <- 3 new posters
+after scrolling to the section, 1440 px (3 clips in view): + companion-idle.mp4, companion-wave.mp4, companion-walk.mp4
+390 and 768 px (4 clips in view): + companion-sip.mp4;  butterfly and doze load only when they come into view
+```
+
+The posters are requested on load (as the existing three always were: the `poster` attribute is not lazy). **No clip is
+requested on load, and a clip is requested only when at least 35% of it is on screen** (the existing observer, unchanged).
+
+**Added weight** (body bytes, no compression, local server; the hero film is not counted: still downloading when sampled,
+identical on both sides):
+
+| | On load | After scrolling to the section | After every clip has played |
+|---|---|---|---|
+| Three new posters | +25.2 KB | +25.2 KB | +25.2 KB |
+| HTML (new markup, +2.3 KB) and CSS (+0.2 KB) | +2.5 KB | +2.5 KB | +2.5 KB |
+| Clips fetched | 0 | `main` fetched idle, butterfly, doze (64.0 KB) once the section was in view. Now 1440 px: idle, wave, walk (83.6 KB, +19.6 KB); 390 and 768 px: idle, wave, walk, sip (110.7 KB, +46.7 KB). The rest wait until they are on screen | wave 18.3 + walk 50.8 + sip 27.1 = +96.2 KB |
+| **Total** | **+27.7 KB** (277.3 vs 249.6 KB at 1440; the same +27.7 at 390 and 768) | measured: 1440 px +47.3 KB, 768 px +74.4 KB, 390 px +74.4 KB | about +124 KB |
+
+Load weight grew by the three posters (25.2 KB) plus 2.5 KB of HTML and CSS; nothing else. (Vercel compresses HTML and CSS.)
+
+Screenshots of the section: `docs/screens/companion-1440.png`, `companion-768.png`, `companion-390.png`.
+
+- **The one console message** is `GET /_vercel/insights/script.js` returning 404. It exists only on Vercel (Web Analytics,
+  added 29 November) and `tools/serve.mjs` cannot serve it. It appears identically on `main`, so it is not new; the
+  Vercel preview of this branch is where it should not appear (see the PR).
+- Not run: Safari, Firefox, a real phone, VoiceOver, 1024 and 1920 px, the hosted site. The Pause button names and video labels were checked in the
+  DOM, not read aloud by a screen reader.

@@ -309,3 +309,46 @@ Run with `node tools/serve.mjs 8766 &` then `WIDTHS=<w> node --experimental-webs
   The pill's hairline border is decoration; the ring on focus is 5.32:1 against the page (needs 3:1).
 - Not run: clicking the links (they leave the site), Safari, Firefox, a real phone, a screen reader, and the hosted
   site (local server only). The older `download-hero-*.png` screenshots still show the hero without the contact line.
+
+## Vercel Web Analytics (page views only), 29 November 2026
+
+The owner decided on 2026-11-29 to count visits, which **changes the earlier rule "no analytics"**. Everything else
+stays: every request must still go to the page's own origin.
+
+**What the docs say** (vercel.com/docs/analytics, quickstart, package, privacy-policy, limits-and-pricing; read the same day):
+no cookies; visitors are told apart by a hash that resets daily; stored per view are time, URL, referrer, country,
+region, city, OS, browser and device type; bots are filtered by user agent. **Not in the docs:** Do Not Track (no
+mention anywhere), localStorage. The plain-HTML snippet in the docs gives the script path only as `/<unique-path>/script.js`,
+so the path was not taken from the docs: it is the one the dashboard's `inject()` uses, read from the `@vercel/analytics`
+2.0.1 source (`/_vercel/insights/script.js`; the script itself posts to `/_vercel/insights/view`). Hobby plan: 50,000
+events a month (page views count), 1 month of reporting, **no custom events**. None are used.
+
+**What was added** (`index.html` only): the `window.va` queue line, `<script defer src="/_vercel/insights/script.js">`.
+No npm package, no custom events, no debug script from `cdn.vercel-insights.com`.
+**CSP change (the only one):** `script-src 'self'` → `script-src 'self' 'sha256-6+AmyFiEFMAU4fbYkttRRlWQ23FuyaT1Cx9YOz4CSCw='`
+(the hash of the inline queue line, so no `'unsafe-inline'`), and `connect-src 'none'` → `connect-src 'self'` (the
+beacon is a same-origin POST). `404.html` is unchanged and has no analytics.
+
+Checked with `node --experimental-websocket tools/analytics-check.mjs <preview url> <share url>` (headless Chrome, a
+fresh profile per run) on the Vercel preview of the `analytics` branch:
+
+| Check | Result |
+|---|---|
+| `GET /_vercel/insights/script.js` | 200, `application/javascript; charset=utf-8` |
+| Beacon | `POST /_vercel/insights/view`, 200, same origin. Body: page URL, script version, empty referrer |
+| Hosts contacted | 1 (the preview's own origin). Zero third-party |
+| Set-Cookie headers, `document.cookie`, new cookies | none, empty, none (the only cookie is Vercel's own `_vercel_jwt` access cookie for the protected preview, present before the page loaded) |
+| localStorage, sessionStorage keys, before and after load | none, none |
+| Console errors, warnings, exceptions | 0 |
+| Page and film | same title, 8 FAQ entries (7 before the new one), Download link, 5 videos requested as before; `tools/film-check.mjs` (local) unchanged: plays, wraps, reduced motion no video, no-JS poster |
+| JavaScript off | page text, FAQ, Download link all present; the analytics script never runs |
+
+- **Headless Chrome is ignored by the script** (it returns early when `navigator.webdriver` is set or the user agent
+  contains "Headless"), so a plain headless run sends **no beacon**. The beacon was seen in a second run with
+  `navigator.webdriver` forced false and the user agent without "Headless". That is a test aid, not what visitors do.
+- The script writes `localStorage` key `__va_attribution` only for its identify/group calls, which this page never makes,
+  and sets a cookie only if `enableCookie` is called, which it is not. Neither appeared.
+- Locally (`tools/serve.mjs`) `/_vercel/insights/script.js` is a 404 (it exists only on Vercel), so the film check shows
+  that one console message there. The preview shows none.
+- Not checked: Do Not Track and Global Privacy Control behaviour (the docs are silent), the production domain, Safari
+  and Firefox, ad blockers (which will hide some visits), and what Vercel's servers log.

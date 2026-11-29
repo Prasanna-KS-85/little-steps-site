@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; img-src 'self'; media-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'self'; img-src 'self'; media-src 'self'; font-src 'self'; style-src 'self'; script-src 'self' 'sha256-6+AmyFiEFMAU4fbYkttRRlWQ23FuyaT1Cx9YOz4CSCw='; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <meta name="referrer" content="no-referrer" />
     <title>Little Steps · Small steps count.</title>
@@ -33,6 +33,10 @@
     <link rel="stylesheet" href="assets/css/site.css" />
     <script src="assets/js/config.js" defer></script>
     <script src="assets/js/main.js" defer></script>
+    <script>
+      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -371,6 +375,9 @@
 
             <dt>Does Little Steps collect my data or use the internet?</dt>
             <dd>No. Little Steps makes no network connections of its own. No account. No tracking. Your day stays on your Mac. I read through the code and watched the app’s connections for several minutes on macOS 27.</dd>
+
+            <dt>Does the website track me?</dt>
+            <dd>This website counts page views with Vercel Web Analytics, which doesn’t use cookies. The app itself has no analytics.</dd>
 
             <dt>Is there a Windows version?</dt>
             <dd>Not yet. For now Little Steps runs on Macs with Apple silicon. A Windows version is planned for later, and it will only be published once it has been tested on real Windows PCs.</dd>

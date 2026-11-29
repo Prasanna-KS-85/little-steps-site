@@ -340,7 +340,7 @@ fresh profile per run) on the Vercel preview of the `analytics` branch:
 | Set-Cookie headers, `document.cookie`, new cookies | none, empty, none (the only cookie is Vercel's own `_vercel_jwt` access cookie for the protected preview, present before the page loaded) |
 | localStorage, sessionStorage keys, before and after load | none, none |
 | Console errors, warnings, exceptions | 0 |
-| Page and film | same title, 7 FAQ entries (6 before the new one), Download link, 5 videos requested as before; `tools/film-check.mjs` (local) unchanged: plays, wraps, reduced motion no video, no-JS poster |
+| Page and film | same title, 8 FAQ entries (7 before the new one), Download link, 5 videos requested as before; `tools/film-check.mjs` (local) unchanged: plays, wraps, reduced motion no video, no-JS poster |
 | JavaScript off | page text, FAQ, Download link all present; the analytics script never runs |
 
 - **Headless Chrome is ignored by the script** (it returns early when `navigator.webdriver` is set or the user agent
